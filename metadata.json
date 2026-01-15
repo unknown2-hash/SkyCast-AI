@@ -1,0 +1,7 @@
+{
+  "name": "Gemini Weather Real-Time",
+  "description": "A high-performance weather application powered by Gemini 3 Flash with Google Search grounding for real-time accurate weather data from sources like AccuWeather.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

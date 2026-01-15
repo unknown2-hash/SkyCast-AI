@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-speed: 0.7s;
+        }
+        * {
+            transition: background-color var(--bg-speed) ease, 
+                        border-color var(--bg-speed) ease, 
+                        color var(--bg-speed) ease;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #000;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* ICON ANIMATIONS */
+        .animate-sun-spin { animation: sun-spin 12s linear infinite; transform-origin: center; }
+        @keyframes sun-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .animate-cloud-float { animation: cloud-float 4s ease-in-out infinite; }
+        @keyframes cloud-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+        .animate-rain-1 { animation: rain-drop 0.8s infinite linear; }
+        .animate-rain-2 { animation: rain-drop 0.8s infinite linear 0.2s; }
+        .animate-rain-3 { animation: rain-drop 0.8s infinite linear 0.4s; }
+        @keyframes rain-drop { 0% { transform: translateY(-4px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+
+        /* BACKGROUND WEATHER OVERLAYS - SHARPER AND MORE VISIBLE */
+        .sun-overlay {
+            position: fixed;
+            top: -5%; right: -5%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(255,220,100,0.25) 0%, rgba(255,150,0,0.1) 40%, transparent 70%);
+            border-radius: 50%; filter: blur(60px); z-index: 1; display: none;
+            animation: sun-pulse 10s infinite alternate ease-in-out;
+        }
+        .clear-active .sun-overlay { display: block; }
+        @keyframes sun-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.15); opacity: 0.9; } }
+
+        .clouds-overlay {
+            position: fixed; inset: 0; z-index: 1; display: none; overflow: hidden;
+        }
+        .cloudy-active .clouds-overlay { display: block; }
+        /* Reduced blur from 60px to 25px for better visibility as requested */
+        .cloud { position: absolute; background: rgba(255, 255, 255, 0.2); filter: blur(25px); border-radius: 50%; pointer-events: none; }
+        .cloud-1 { width: 450px; height: 180px; top: 15%; left: -5%; animation: drift 60s infinite linear; }
+        .cloud-2 { width: 550px; height: 220px; top: 50%; left: 25%; animation: drift 90s infinite linear reverse; }
+        .cloud-3 { width: 400px; height: 150px; top: 70%; left: 60%; animation: drift 75s infinite linear; opacity: 0.1; }
+        
+        @keyframes drift { from { transform: translateX(-100vw); } to { transform: translateX(100vw); } }
+
+        .rain-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none;
+        }
+        .rain-active .rain-overlay, .storm-active .rain-overlay { display: block; }
+        .rain-overlay::after {
+            content: ""; position: absolute; top: -100%; left: 0; width: 100%; height: 200%;
+            background: repeating-linear-gradient(transparent, transparent 60px, rgba(255,255,255,0.2) 60px, rgba(255,255,255,0.2) 62px);
+            animation: rain-fall 0.25s linear infinite;
+        }
+        @keyframes rain-fall { from { transform: translateY(0); } to { transform: translateY(122px); } }
+
+        /* ENHANCED SNOW EFFECT - MORE PARTICLES AND CLEARER */
+        .snow-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none;
+        }
+        .snow-active .snow-overlay { display: block; }
+        .snow-overlay::before, .snow-overlay::after {
+            content: "❄"; position: absolute; top: -20%; width: 100%; text-align: center;
+            color: white; font-size: 2rem; opacity: 0.4;
+            text-shadow: 
+                15vw 10vh white, 35vw 45vh white, 55vw 25vh white, 85vw 55vh white, 
+                10vw 80vh white, 40vw 70vh white, 70vw 90vh white, 95vw 15vh white,
+                25vw 35vh white, 65vw 65vh white, 5vw 55vh white, 80vw 5vh white;
+            animation: snow-fall 10s linear infinite;
+        }
+        .snow-overlay::after {
+            font-size: 1rem; opacity: 0.2; animation-duration: 15s; animation-delay: -5s;
+            text-shadow: 
+                20vw 20vh white, 40vw 40vh white, 60vw 60vh white, 80vw 80vh white, 
+                10vw 50vh white, 30vw 70vh white, 50vw 90vh white, 70vw 10vh white;
+        }
+        @keyframes snow-fall { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(120vh) rotate(360deg); } }
+
+        .storm-active::after {
+            content: ""; position: fixed; inset: 0; background: white; opacity: 0; z-index: 50; pointer-events: none;
+            animation: flash 8s infinite ease-out;
+        }
+        @keyframes flash { 0%, 94%, 98%, 100% { opacity: 0; } 95%, 97% { opacity: 0.25; } }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.35.0"
+  }
+}
+</script>
+</head>
+<body class="min-h-screen text-white">
+    <div id="root"></div>
+</body>
+</html>
